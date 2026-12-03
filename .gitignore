@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Compiled files
+/unsloth_compiled_cache/
+
+# Research artifacts (root only, so source folders with these names stay tracked)
+/data/
+/checkpoints/
+/outputs/
+/wandb/
+
+# Model weights
+*.pt
+*.pth
+*.ckpt
+*.safetensors
