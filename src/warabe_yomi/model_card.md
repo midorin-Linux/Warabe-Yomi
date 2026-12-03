@@ -89,7 +89,7 @@ CER のうち 0.5 ポイント分は、出力が止まらなかった 1 件 (「
 
 | 項目 | 値 |
 | --- | --- |
-| ベースモデル | `$base_model` (Qwen/Qwen3-4B-Base を Unsloth が再配布したもの)、bf16 |
+| ベースモデル | [$base_model](https://huggingface.co/$base_model)、bf16 |
 | LoRA | r=16、alpha=16、dropout 0、対象は `q_proj` `k_proj` `v_proj` `o_proj` `gate_proj` `up_proj` `down_proj` |
 | 学習データ | zenz-v2.5-dataset から 1,000,000 件 |
 | 学習 | 1 エポック (6,168 ステップ)、学習率 2e-4 (cosine、warmup 3%)、実効バッチ 32、packing あり、最大長 256 トークン |

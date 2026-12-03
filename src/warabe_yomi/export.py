@@ -15,13 +15,15 @@ from string import Template
 
 from warabe_yomi.text import prompt, source_text
 
+# 学習に使ったベースモデル。Unsloth が adapter_config.json に別名 (unsloth/Qwen3-4B-Base) を
+# 書くことがあるので、公開するアダプタではこの名前に書き換える
+BASE_MODEL = "Qwen/Qwen3-4B-Base"
 OWNER = "midorin-Linux"
 LORA_REPO = "Warabe-Yomi-4B-LoRA"
 MERGED_REPO = "Warabe-Yomi-4B"
 EOS = "<|endoftext|>"
-# アダプタのリポジトリにそのまま入れるファイル
+# アダプタのリポジトリにそのまま入れるファイル (adapter_config.json は書き換えて入れる)
 LORA_FILES = [
-    "adapter_config.json",
     "adapter_model.safetensors",
     "tokenizer.json",
     "tokenizer_config.json",
@@ -81,6 +83,9 @@ def export_lora(adapter_dir: Path, dst: Path, card: str) -> None:
     dst.mkdir(parents=True, exist_ok=True)
     for name in LORA_FILES:
         shutil.copy2(adapter_dir / name, dst / name)
+    config = json.loads((adapter_dir / "adapter_config.json").read_text())
+    config["base_model_name_or_path"] = BASE_MODEL
+    (dst / "adapter_config.json").write_text(json.dumps(config, indent=2) + "\n")
     (dst / "README.md").write_text(card, encoding="utf-8")
 
 
@@ -159,8 +164,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    config = json.loads((args.adapter_dir / "adapter_config.json").read_text())
-    base_model = config["base_model_name_or_path"]
+    base_model = BASE_MODEL
     result = json.loads((args.adapter_dir / "cer_result.json").read_text())
 
     export_lora(
