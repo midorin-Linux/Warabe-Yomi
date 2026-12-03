@@ -5,6 +5,14 @@
 [Qwen/Qwen3-4B-Base](https://huggingface.co/Qwen/Qwen3-4B-Base) を LoRA でファインチューニングし、学習データには [Miwa-Keita/zenz-v2.5-dataset](https://huggingface.co/datasets/Miwa-Keita/zenz-v2.5-dataset) を使用しています。  
 100 万件で学習したモデルは、評価セットで **CER 3.04%、完全一致率 75.4%** を達成しています（[評価結果](#評価結果-2026-12-03-時点)）。
 
+学習には [Unsloth](https://github.com/unslothai/unsloth) と [TRL](https://github.com/huggingface/trl) の `SFTTrainer` を使用しています。
+
+| | リンク |
+| --- | --- |
+| ソースコード (学習・評価) | [midorin-Linux/Warabe-Yomi](https://github.com/midorin-Linux/Warabe-Yomi) |
+| LoRA アダプタ | [midorin-Linux/Warabe-Yomi-4B-LoRA](https://huggingface.co/midorin-Linux/Warabe-Yomi-4B-LoRA) |
+| マージ済みモデル | [midorin-Linux/Warabe-Yomi-4B](https://huggingface.co/midorin-Linux/Warabe-Yomi-4B) |
+
 > **注意点**  
 > 現時点（2026/12/03）では Warabe 本体のリポジトリは非公開です。このリポジトリは Warabe の完全なクローンではない点をご了承ください。  
 > 本家 Warabe からの主な変更点は、`flash-attn` を削除したことです。
@@ -82,6 +90,17 @@ uv run python -m warabe_yomi.evaluate outputs/yomi-qwen3-4b-lora-hira-300k
 | `exact_match` | 正解と完全一致した割合 |
 | `non_hiragana_rate` | ひらがな・句読点・括弧類以外の文字が残った出力（変換漏れ）の割合 |
 | `mean_len_ratio` | 正解に対する出力の文字数の比 |
+
+### 4. Hugging Face 向けの書き出し
+
+LoRA アダプタと、ベースモデルにマージしたモデルを、モデルカード付きで `outputs/hf/` に書き出します。マージ前後のモデルで評価セットの先頭 50 件 (`--n-verify`) を生成し、出力が一致するかも確認します。
+
+```bash
+uv run python -m warabe_yomi.export outputs/yomi-qwen3-4b-lora-hira-1000k
+
+# マージせず、モデルカードだけ更新する
+uv run python -m warabe_yomi.export outputs/yomi-qwen3-4b-lora-hira-1000k --skip-merge
+```
 
 ---
 
@@ -219,6 +238,7 @@ uv run python -m warabe_yomi.evaluate outputs/yomi-qwen3-4b-lora-hira-300k
 | 学習率 | `2e-4` (cosine、warmup 3%) |
 | 評価 | 学習データと重ならない 2,000 件、貪欲デコード |
 | シード | 42 |
+| フレームワーク | [Unsloth](https://github.com/unslothai/unsloth) + TRL `SFTTrainer` + PEFT |
 
 **プロンプト形式**
 
@@ -255,7 +275,9 @@ Warabe-Yomi/
     ├── train.py     # データセットの作成と LoRA 学習
     ├── evaluate.py  # 学習済みモデルの CER 評価
     ├── text.py      # プロンプト・カタカナ→ひらがな変換・記号対応表・ひらがな判定 (学習と評価で共通)
-    └── english.py   # 英単語の読み (CMUdict + e2k)
+    ├── english.py   # 英単語の読み (CMUdict + e2k)
+    ├── export.py    # Hugging Face 公開用のアダプタ・マージ済みモデルの書き出し
+    └── model_card.md  # Hugging Face のモデルカードのテンプレート
 ```
 
 `outputs/yomi-qwen3-4b-lora-hira-<件数/1000>k/` 以下に出力されます。
